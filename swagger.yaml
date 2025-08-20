@@ -1,0 +1,226 @@
+openapi: 3.0.0
+info:
+  title: Habits API
+  version: 1.0.0
+  description: API para gestionar hábitos (crear, listar, actualizar, eliminar, buscar por filtros).
+servers:
+  - url: http://localhost:3000/api/habits
+
+paths:
+  /:
+    get:
+      summary: Obtener todos los hábitos
+      responses:
+        "200":
+          description: Lista de hábitos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+
+    post:
+      summary: Crear un nuevo hábito
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HabitInput"
+      responses:
+        "201":
+          description: Hábito creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+
+  /{id}:
+    get:
+      summary: Obtener un hábito por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Hábito encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+        "404":
+          description: No se encontró el hábito
+
+    put:
+      summary: Actualizar un hábito por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HabitInput"
+      responses:
+        "200":
+          description: Hábito actualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+        "404":
+          description: No se encontró el hábito
+
+    delete:
+      summary: Eliminar un hábito por ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Hábito eliminado
+        "404":
+          description: No se encontró el hábito
+
+    patch:
+      summary: Cambiar estado de un hábito (status)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: boolean
+      responses:
+        "200":
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Habit"
+
+  /search:
+    get:
+      summary: Buscar hábitos por título
+      parameters:
+        - in: query
+          name: title
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de hábitos encontrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+        "404":
+          description: No se encontraron hábitos
+
+  /frequency/{frequency}:
+    get:
+      summary: Obtener hábitos por frecuencia
+      parameters:
+        - in: path
+          name: frequency
+          required: true
+          schema:
+            type: string
+            enum: [daily, weekly, monthly]
+      responses:
+        "200":
+          description: Lista de hábitos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+        "404":
+          description: No se encontraron hábitos con esa frecuencia
+
+  /status/{status}:
+    get:
+      summary: Obtener hábitos por estado
+      parameters:
+        - in: path
+          name: status
+          required: true
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Lista de hábitos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Habit"
+        "404":
+          description: No se encontraron hábitos con ese estado
+
+components:
+  schemas:
+    Habit:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 64b2f1c9d6e4a3f89a7b1234
+        title:
+          type: string
+          example: Leer 30 minutos
+        description:
+          type: string
+          example: Leer un libro antes de dormir
+        frequency:
+          type: string
+          enum: [daily, weekly, monthly]
+          example: daily
+        status:
+          type: boolean
+          example: true
+
+    HabitInput:
+      type: object
+      required:
+        - title
+        - frequency
+        - status
+      properties:
+        title:
+          type: string
+          example: Hacer ejercicio
+        description:
+          type: string
+          example: Ir al gimnasio
+        frequency:
+          type: string
+          enum: [daily, weekly, monthly]
+          example: weekly
+        status:
+          type: boolean
+          example: false
